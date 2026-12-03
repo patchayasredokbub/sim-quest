@@ -386,6 +386,13 @@ main{padding:0}
 @media (orientation:portrait) and (max-width:700px){
   .hud-rank50{left:calc(1.2*var(--u));top:calc(1.2*var(--u) + 12.5em);max-height:22em}
 }
+.rcat{background:#fff;border-radius:18px;padding:12px 14px 14px;box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.rcath{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}.rcath b{font-family:var(--fh);font-size:16px;color:var(--ink)}.rcath small{color:var(--mut);font-size:12.5px}
+.rcat img{display:block;width:100%;height:auto;border-radius:12px}
+.rhow{display:flex;gap:16px;align-items:flex-start}.rhow-main{flex:1;min-width:0}.rhow-main>b{font-size:16px}
+.rrule{flex:0 0 260px;background:#FFF8E1;border:1.5px solid #F3C64F;border-radius:14px;padding:10px 12px;font-size:12.5px;line-height:1.5}
+.rrule b{display:block;font-size:13.5px;color:#8A6100;margin-bottom:4px}.rrule ul{margin:0;padding-left:18px}.rrule li{margin:2px 0}
+@media (max-width:700px){.rhow{flex-direction:column}.rrule{flex:none;width:100%;box-sizing:border-box}}
 
 .dragon .dBody{transform-box:fill-box;transform-origin:50% 100%;animation:dbr 2.6s ease-in-out infinite}
 @keyframes dbr{0%,100%{transform:scale(1,1)}50%{transform:scale(1.015,1.03)}}
@@ -1258,7 +1265,7 @@ function fitLabels(st){
 /* ====== TAB: แลกของรางวัล (True Premium) ======
    Balance, own history and the LINE shop. Redemptions are recorded by the owner in a separate private page
    and synced into data.json (DATA.redemptions) whenever the dashboard is updated. */
-const SHOP_URL = 'https://shop.line.me/@418uhrvh';
+const PREMIUM_IMG = window.PREMIUM_IMG || 'premium.jpg', PREMIUM_TITLE = 'สินค้าพรีเมียมประจำเดือนธันวาคม 2569';
 function redeemList(){ return DATA.redemptions || []; }
 const REDEEM_LV = 9;
 function redeemElig(f){ const need = Math.max(0, f.th[REDEEM_LV-1] - f.ga); return {ok: f.lv >= REDEEM_LV, need, target: f.th[REDEEM_LV-1]}; }
@@ -1272,7 +1279,9 @@ function renderRedeem(){
   $('#tr').innerHTML = `<div class="rpage">
     ${elig}
     <div class="rbal"><div class="rk k1"><small>Coin ที่ได้รับทั้งหมด (สะสมทุกเดือน)</small><b>${fmt(f.earned)}</b></div><div class="rk k2"><small>แลกไปแล้ว</small><b>${fmt(f.used)}</b></div><div class="rk k3">${coinIco()}<div><small>Coin คงเหลือที่แลกได้อีก</small><b>${fmt(f.coins)}</b></div></div></div>
-    <div class="rhow"><div class="rhowh"><b>วิธีแลก</b><a class="lineshop" href="${SHOP_URL}" target="_blank" rel="noopener"><span class="lg">LINE</span>ดูของรางวัล True Premium<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div><ol><li>ขายซิมให้ถึง Level ${REDEEM_LV} (90% ของเป้า) ในเกมขายซิมคนไทย & ต่างด้าว เพื่อปลดล็อกสิทธิ์แลก (ต้องถึงใหม่ทุกเดือน)</li><li>กดปุ่ม "ดูของรางวัล True Premium" แล้วเลือกสินค้าที่ราคาไม่เกิน Coin คงเหลือ</li><li>แจ้งสินค้าที่ต้องการกับผู้ดูแลแคมเปญ</li><li>เมื่อผู้ดูแลบันทึกแล้ว Coin คงเหลือจะลดลง และรายการจะขึ้นในประวัติด้านล่าง (อัปเดตทุกชั่วโมง)</li><li>ได้รับของแล้ว แจ้งผู้ดูแลทาง LINE เพื่อเปลี่ยนสถานะเป็น "จัดส่งแล้ว"</li></ol><p class="rnote">Coin ไม่หมดอายุและไม่รีเซ็ตทุกเดือน Coin ที่ยังไม่ได้แลกจะสะสมต่อไปเดือนถัดไป แต่สิทธิ์แลกต้องถึง Level 9 ใหม่ในแต่ละเดือน</p></div>
+    <div class="rcat"><div class="rcath"><b>🎁 ${PREMIUM_TITLE}</b><small>1 Coin = 1 บาท · แตะรูปเพื่อขยาย</small></div><a href="${PREMIUM_IMG}" target="_blank" rel="noopener"><img src="${PREMIUM_IMG}" alt="${PREMIUM_TITLE}" loading="lazy"></a></div>
+    <div class="rhow"><div class="rhow-main"><b>วิธีแลก</b><ol><li>ขายซิมให้ถึง Level ${REDEEM_LV} (90% ของเป้า) ในเกมขายซิมคนไทย & ต่างด้าว เพื่อปลดล็อกสิทธิ์แลก (ต้องถึงใหม่ทุกเดือน)</li><li>เลือกสินค้าพรีเมียมจากรูปด้านบน ราคาไม่เกิน Coin คงเหลือ</li><li>แจ้งสินค้าที่ต้องการกับผู้ดูแลแคมเปญทางไลน์กลุ่ม</li><li>เมื่อผู้ดูแลบันทึกแล้ว Coin คงเหลือจะลดลง และรายการจะขึ้นในประวัติด้านล่าง (อัปเดตทุกชั่วโมง)</li><li>ได้รับของแล้ว แจ้งผู้ดูแลทางไลน์กลุ่ม เพื่อเปลี่ยนสถานะเป็น "จัดส่งแล้ว"</li></ol></div>
+      <aside class="rrule"><b>🪙 กติกาเก็บเหรียญรางวัล</b><ul><li>Coin ไม่หมดอายุและไม่รีเซ็ต ที่เหลือยกไปเดือนถัดไป</li><li>FC ที่เดือนถัดไปไม่ได้อยู่ในเกม Coin ยังเก็บไว้ในระบบ แต่แลกไม่ได้จนกว่าจะกลับมาเล่นและถึง Level 9</li></ul></aside></div>
     <div class="rlist"><h3>ประวัติการแลกของคุณ</h3>${mine.length ? `<table><tr><th>วันที่</th><th>สินค้า</th><th class="n">Coin</th><th class="c">สถานะจัดส่ง</th></tr>${mine.map(r => `<tr><td>${esc(r.date)}</td><td>${esc(r.item)}${r.note ? `<small>${esc(r.note)}</small>` : ''}</td><td class="n">−${fmt(r.coin)}</td><td class="c">${r.delivered ? `<span class="dst ok">✅ จัดส่งแล้ว · ${esc(r.delivered)}</span>` : ''}</td></tr>`).join('')}</table>` : '<p class="rnone">ยังไม่มีการแลก</p>'}</div>
   </div>`;
 }
