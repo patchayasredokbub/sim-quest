@@ -563,10 +563,10 @@ function compute(){
   });
   FCR = DATA.fcs.slice().sort((a,b) => b.p - a.p || b.ga - a.ga).map((f,i) => Object.assign(f, {rank: i + 1}));
   STR = Object.values(DATA.gst).filter(s => s.tg).sort((a,b) => b.p - a.p || b.ga - a.ga).map((s,i) => Object.assign(s, {rank: i + 1, prize: 0}));
-  // prize (อิ่มยกทีม): only FCs whose own total reached 100%; each such FC puts forward its store with the most sims sold
-  // (tie: higher store % Achievement). Those stores are ranked by sims sold, then % Achievement; top 3 win.
-  const byGa = (a,b) => b.ga - a.ga || b.p - a.p;
-  CANDS = FCR.filter(f => f.p >= 1).map(f => STR.filter(x => x.fc === f.n).sort(byGa)[0]).filter(Boolean).sort(byGa);
+  // prize (อิ่มยกทีม): only FCs whose own total reached 100%. Every game store of every FC who reached 100% competes (one FC may win several prizes)
+  const byGa = (a,b) => b.ga - a.ga || (b.p || 0) - (a.p || 0);
+  const done = new Set(FCR.filter(f => f.p >= 1).map(f => f.n));
+  CANDS = STR.filter(x => done.has(x.fc)).sort(byGa);
   WINNERS = CANDS.slice(0, 3);
   WINNERS.forEach((s,i) => s.prize = i + 1);
   if (FC) FCI = DATA.fcs.find(f => f.n === FC);
@@ -921,7 +921,7 @@ function renderGame(){
   const myBest = myStores().filter(x => x.tg);
   const tr = MODE === 'fc'
     ? `<h4>🏆 อันดับ FC <small>ดูทั้งหมด ›</small></h4>${FCR.slice(0,5).map(x => rkRow(x.rank, x.n, '', x.p, x.n === FC)).join('')}${f.rank > 5 ? `<div class="rk gap">⋯</div>${rkRow(f.rank, f.n, '', f.p, true)}` : ''}`
-    : `<h4>🏆 รางวัลอิ่มยกทีม <small>ดูทั้งหมด ›</small></h4><div class="crit">สาขาขายซิมได้มากสุด ของ FC ที่ถึงเป้า 100%</div>${
+    : `<h4>🏆 รางวัลอิ่มยกทีม <small>ดูทั้งหมด ›</small></h4><div class="crit">ทุกสาขาของ FC ที่ถึงเป้า 100% · สาขาขายซิมได้มากสุด</div>${
         PRIZES.map((p,i) => { const x = WINNERS[i]; return x
           ? `<div class="rk ${x.fc === FC ? 'me' : ''}"><span class="md" style="background:${RANK_BG(i+1)}">${i+1}</span><span class="nm2"><small>${esc(x.fc)}</small>${esc(short(x.n))}<br><span class="prize">${p}</span></span><b>${x.ga} ซิม</b></div>`
           : `<div class="rk"><span class="md" style="background:${RANK_BG(i+1)}">${i+1}</span><span class="nm2">${p}</span><b class="wait">รอ FC ถึงเป้า</b></div>`; }).join('')}`;
@@ -949,7 +949,7 @@ function rankModal(){
   const st = $('#stageGame');
   if (MODE === 'fc') openModal(st, `<h3>🏆 อันดับ FC ทั้งหมด</h3><div class="sub">เรียงตาม % Achievement</div><ol class="rlist">${FCR.map(x => `<li class="${x.n===FC?'me':''}"><span class="md" style="background:${RANK_BG(x.rank)}">${x.rank}</span><span class="nm2">${esc(x.n)}<small>Level ${x.lv}/10</small></span><div class="pb"><div class="mini"><i style="width:${clamp(x.p,0,1)*100}%;background:var(--red)"></i></div></div><b class="num">${fmt(x.p*100)}%</b></li>`).join('')}</ol>`, true);
   else { const notYet = FCR.filter(f => f.p < 1);
-    openModal(st, `<h3>🏆 รางวัลอิ่มยกทีม</h3><div class="sub">เฉพาะ FC ที่ยอดรวมถึงเป้า 100% แล้ว · ส่งสาขาที่ขายซิมได้มากที่สุดของตัวเองเข้าชิง · เรียงตามจำนวนซิมที่ขายได้ ถ้าเท่ากันดู % Achievement ของสาขา · 3 อันดับแรกได้รางวัล</div>
+    openModal(st, `<h3>🏆 รางวัลอิ่มยกทีม</h3><div class="sub">เฉพาะ FC ที่ยอดรวมถึงเป้า 100% แล้ว · ทุกสาขาในเกมของ FC เหล่านี้เข้าชิง · เรียงตามจำนวนซิมที่ขายได้ ถ้าเท่ากันดู % Achievement ของสาขา (เป้าสาขาน้อยกว่า = % สูงกว่า) · 3 อันดับแรกได้รางวัล · FC คนเดียวอาจได้หลายรางวัล</div>
     <ol class="rlist">${CANDS.length ? CANDS.map((x,i) => `<li class="${x.fc===FC?'me':''}"><span class="md" style="background:${RANK_BG(i+1)}">${i+1}</span><span class="nm2"><small>${esc(x.fc)} · FC ${fmt(FCR.find(f => f.n === x.fc).p*100)}%</small>${esc(x.n)}${i < 3 ? ` <span class="chip-t" style="background:#FFF1B8;color:#5A3A00">${PRIZES[i]}</span>` : ''}</span><span class="mom">${fmt(x.p*100)}%</span><b class="num">${x.ga} ซิม</b></li>`).join('') : '<li class="none">ยังไม่มี FC ที่ถึงเป้า 100%</li>'}</ol>
     <h4 style="margin:.8em 0 .3em">FC ที่ยังไม่ถึงเป้า 100%</h4><ol class="rlist">${notYet.map(f => `<li class="${f.n===FC?'me':''} dim"><span class="nm2">${esc(f.n)}</span><b class="num">${fmt(f.p*100)}%</b></li>`).join('')}</ol>`, true); }
 }
