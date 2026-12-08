@@ -997,7 +997,7 @@ function onGameClick(e){
     <div class="r"><span>% Achievement</span><b>${fmt(x.p*100)}%</b></div><div class="mini"><i style="width:${clamp(x.p,0,1)*100}%;background:var(--red)"></i></div>
     <div class="r"><span>จำนวนซิมที่ขายได้ / เป้า</span><b>${x.ga} / ${x.tg} ซิม</b></div>
     <div class="r"><span>${x.lv >= 10 ? 'ครบเป้าแล้ว' : `ถึง Level ${x.lv + 1}`}</span><b class="red">${x.lv >= 10 ? '🎉' : `อีก ${x.th[x.lv] - x.ga} ซิม`}</b></div>`}
-    <div class="r"><span>MoM (เทียบ 1–${AS_OF} ต.ค.)</span><b class="${x.mom > 0 ? 'grn' : x.mom == null ? '' : 'red'}">${gMomTxt(x)}</b></div></div></div>`, true); }
+    <div class="r"><span>MoM (เทียบ 1–${AS_OF} ${DATA.prevShort || 'เดือนก่อน'})</span><b class="${x.mom > 0 ? 'grn' : x.mom == null ? '' : 'red'}">${gMomTxt(x)}</b></div></div></div>`, true); }
   if (d.ofc) { const x = DATA.fcs.find(y => y.n === d.ofc); return openModal(st, `<h3><span class="fcdot" style="background:${FC_COLOR[x.n]}"></span>${esc(x.n)}</h3><div class="sub">อันดับ ${x.rank} · Level ${x.lv}/10</div>
     <div class="r"><span>% Achievement</span><b>${fmt(x.p*100)}%</b></div><div class="mini"><i style="width:${clamp(x.p,0,1)*100}%;background:${FC_COLOR[x.n]}"></i></div>`); }
   if (d.lvc != null) { const n = +d.lvc, list = STR.filter(x => x.lv === n);
@@ -1009,7 +1009,7 @@ function onGameClick(e){
       : `<li><span class="md" style="background:${FC_COLOR[x.fc]}">${x.rank}</span><span class="nm2"><small>${esc(x.fc)}</small>${esc(x.n)}</span><b>${pTxt(x)}</b></li>`).join('')}</ol>`); }
 }
 
-function gMomTxt(x){ return x.mom == null ? 'รอยอด ต.ค.' : `${x.mom > 0 ? '+' : ''}${fmt(x.mom*100)}%`; }
+function gMomTxt(x){ return x.mom == null ? `รอยอด ${DATA.prevShort || 'เดือนก่อน'}` : `${x.mom > 0 ? '+' : ''}${fmt(x.mom*100)}%`; }
 /* character card: current outfit + callout lines to every item (name + unlock level) */
 function charCard(lv, who = 'ตัวละครของคุณ'){
   const VWc = 400, VHc = 258, K = 1.18, X0 = 200 - 60*K, Y0 = 16, P = (px, py) => [X0 + px*K, Y0 + py*K];
@@ -1055,11 +1055,11 @@ function kpiCards(tg, ag, lg, tm, mv, lm){
   return `<div class="kgrid">
     ${card('📱 จำนวนซิม', 'var(--red)', {p: tg ? fmt(pG*100)+'%' : '—', pv: pG, html: `
       <div class="r"><span>เป้าจำนวนซิม</span><b>${fmt(tg)}</b></div><div class="r"><span>จำนวนซิมที่ขายได้</span><b>${fmt(ag)}</b></div>
-      <div class="r"><span>ต้องทำยอดอีก</span><b class="red">${fmt(Math.max(tg - ag, 0))} ซิม</b></div><div class="r"><span>ยอด 1–${AS_OF} ต.ค.</span><b>${lg == null ? '—' : fmt(lg)}</b></div>
+      <div class="r"><span>ต้องทำยอดอีก</span><b class="red">${fmt(Math.max(tg - ag, 0))} ซิม</b></div><div class="r"><span>ยอด 1–${AS_OF} ${DATA.prevShort || 'เดือนก่อน'}</span><b>${lg == null ? '—' : fmt(lg)}</b></div>
       <div class="r"><span>%MoM (ช่วงวันเดียวกัน)</span><b>${momTxt(mom(ag, lg))}</b></div>`})}
     ${card('💰 รายได้จากการขายซิม', 'var(--g7)', {p: tm ? fmt(pM*100)+'%' : '—', pv: pM, html: `
       <div class="r"><span>เป้ารายได้</span><b>${fmt(tm)}</b></div><div class="r"><span>รายได้ ณ ปัจจุบัน</span><b>${fmt(mv)}</b></div>
-      <div class="r"><span>เหลืออีกถึงเป้า</span><b class="red">${fmt(Math.ceil(Math.max(tm - mv, 0)))} บาท</b></div><div class="r"><span>รายได้ 1–${AS_OF} ต.ค.</span><b>${lm == null ? '—' : fmt(lm)}</b></div>
+      <div class="r"><span>เหลืออีกถึงเป้า</span><b class="red">${fmt(Math.ceil(Math.max(tm - mv, 0)))} บาท</b></div><div class="r"><span>รายได้ 1–${AS_OF} ${DATA.prevShort || 'เดือนก่อน'}</span><b>${lm == null ? '—' : fmt(lm)}</b></div>
       <div class="r"><span>%MoM (ช่วงวันเดียวกัน)</span><b>${momTxt(mom(mv, lm))}</b></div>`})}
   </div>`;
 }
