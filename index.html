@@ -535,7 +535,7 @@ const RANK_FILL = k => k === 1 ? '#E0A100' : k === 2 ? '#8E99AB' : k === 3 ? '#B
 /* ====== DATA ====== */
 let DATA = null, AS_OF = 0, DIM = 30, DAYS_LEFT = 1, FC = null, FCI = null, MODE = 'fc';
 async function loadData(force){
-  try { const r = await fetch('data.json' + (force ? '?t=' + Date.now() : ''), {cache: force ? 'no-store' : 'default'}); if (!r.ok) throw 0; DATA = await r.json(); }
+  try { const r = await fetch('data.json?t=' + Date.now(), {cache: 'no-store'}); if (!r.ok) throw 0; DATA = await r.json(); }
   catch (e) { if (window.EMBED) DATA = window.EMBED; else throw e; }
   AS_OF = DATA.asOf; DIM = DATA.daysInMonth; DAYS_LEFT = Math.max(DIM - AS_OF, 1);
   compute();
