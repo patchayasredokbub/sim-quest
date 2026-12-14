@@ -563,7 +563,8 @@ Object.entries(DATA.gst).forEach(([c,s]) => { s.c = c; s.tg = s.th[9]; s.b0 = !s
     f.bTg = all.reduce((a,s) => a + (s.tg || 0), 0); f.bTm = all.reduce((a,s) => a + (s.tm || 0), 0);
     f.bAg = all.reduce((a,s) => a + s.ag, 0); f.bMv = all.reduce((a,s) => a + s.mv, 0);
     f.bLg = all.reduce((a,s) => a + (s.lg || 0), 0); f.bLm = all.reduce((a,s) => a + (s.lm || 0), 0);
-    f.arpu = f.bAg ? f.bMv / f.bAg : 0; f.won50 = DATA.ledger.some(e => e.fc === f.n && e.coin === DATA.bossCoin && /ยอดขายซิมทรูทั้งหมด/.test(e.source));
+    f.bAgA = all.reduce((a,s) => a + (s.ag_a || 0), 0); f.bMvA = all.reduce((a,s) => a + (s.mv_a || 0), 0);
+    f.arpu = f.bAgA ? f.bMvA / f.bAgA : 0; /* ARPU only on sales whose M1 is complete */ f.won50 = DATA.ledger.some(e => e.fc === f.n && e.coin === DATA.bossCoin && /ยอดขายซิมทรูทั้งหมด/.test(e.source));
   });
   FCR = DATA.fcs.slice().sort((a,b) => b.p - a.p || b.ga - a.ga).map((f,i) => Object.assign(f, {rank: i + 1}));
   STR = Object.values(DATA.gst).sort((a,b) => (b.tg ? 1 : 0) - (a.tg ? 1 : 0) || (b.p || 0) - (a.p || 0) || b.ga - a.ga).map((s,i) => Object.assign(s, {rank: i + 1, prize: 0}));
@@ -1067,7 +1068,7 @@ function shop7(x, y, s, st, cw){
   const p = st.tg ? st.ag / Math.ceil(st.tg) : 0, full = st.tg && p >= 1;
   const pc = !st.tg || !st.ag ? '#E4002B' : full ? '#12A256' : '#FFC72C', ptx = !st.tg || !st.ag || full ? '#fff' : '#4A3500';
   const ptxt = st.tg ? fmt(p*100) + '%' : (st.ag ? '–' : '0%');
-  const label = `<g class="nlab" data-name="${esc(st.n)}" data-pc="${pc}" data-ptx="${ptx}" data-ptxt="${ptxt}" data-cw="${cw}" data-ly="${20*s + 16}" data-x="${x}" data-y="${y}" data-c="${st.c}" data-warn="${st.ag && st.mv / st.ag < DATA.bossArpu ? 1 : 0}"></g>`;
+  const label = `<g class="nlab" data-name="${esc(st.n)}" data-pc="${pc}" data-ptx="${ptx}" data-ptxt="${ptxt}" data-cw="${cw}" data-ly="${20*s + 16}" data-x="${x}" data-y="${y}" data-c="${st.c}" data-warn="${st.ag_a && st.mv_a / st.ag_a < DATA.bossArpu ? 1 : 0}"></g>`;
   return `<g class="clk" data-arm="${st.c}" transform="translate(${x} ${y})"><g transform="scale(${s})">
     ${full ? `<ellipse cy="4" rx="58" ry="17" fill="url(#bGlow)"/>` : ''}
     <ellipse cy="3" rx="44" ry="8" fill="#2E5E22" opacity=".35"/>
@@ -1086,9 +1087,9 @@ function renderBoss(){
   const tg = Math.ceil(f.bTg), tm = Math.round(f.bTm), pG = pct(f.bAg, tg), pM = pct(f.bMv, tm);
   const str = (clamp(pG,0,1) + clamp(pM,0,1)) / 2, won = tg && tm && pG >= 1 && pM >= 1;
   const okGA = pG >= 1, okARPU = f.arpu >= DATA.bossArpu;
-  const arpuOf = x => x.ag ? x.mv / x.ag : null;
+  const arpuOf = x => x.ag_a ? x.mv_a / x.ag_a : null;   // ARPU only on sales whose M1 is complete
   const armory = Object.entries(DATA.stores).filter(([c,s]) => s.fc === FC).map(([c,s]) => Object.assign(s, {c})).sort((a,b) => (b.game?1:0) - (a.game?1:0) || a.n.localeCompare(b.n,'th'));
-  const lowArpu = armory.filter(x => x.ag && arpuOf(x) < DATA.bossArpu).sort((a,b) => arpuOf(a) - arpuOf(b));
+  const lowArpu = armory.filter(x => x.ag_a && arpuOf(x) < DATA.bossArpu).sort((a,b) => arpuOf(a) - arpuOf(b));
   const w0 = st.clientWidth, h0 = st.clientHeight, W = w0 && h0 ? Math.max(1000, Math.round(562 * w0 / h0)) : 1000, H = 562, base = 535;
   let s = `<defs>
     <linearGradient id="bSky" gradientUnits="userSpaceOnUse" x1="0" y1="-300" x2="0" y2="320"><stop offset="0" stop-color="#7FC6EE"/><stop offset="1" stop-color="#E9F7E0"/></linearGradient>
@@ -1196,8 +1197,8 @@ function renderBoss(){
       if (rk.offsetLeft + rk.offsetWidth > (bx - 10) * sx && rk.offsetTop + rk.offsetHeight > top) rk.style.maxHeight = Math.max(80, top - rk.offsetTop) + 'px'; } }
   const meModal = () => openModal(st, `<h3>${esc(f.n)}</h3><div class="sub">รวม ${armory.length} สาขาที่ดูแล · ทุก SIM Type · 1–${AS_OF} ${DATA.monthShort}</div>${kpiCards(tg, f.bAg, f.bLg, tm, f.bMv, f.bLm)}`, true);
   $('#bossMe').onclick = meModal;
-  if ($('#arpuAlert')) $('#arpuAlert').onclick = () => openModal(st, `<h3>⚠️ สาขาที่รายได้เฉลี่ยต่อซิมต่ำกว่า ${DATA.bossArpu} บาท</h3><div class="sub">ยอด 1–${AS_OF} ${DATA.monthShort} · ทุก SIM Type · เรียงจากต่ำสุด · ภาพรวมของคุณ ${fmt(f.arpu)} บาท/ซิม</div>
-    <ol class="rlist">${lowArpu.map(x => `<li><span class="nm2">${esc(x.n)}<small>ขาย ${fmt(x.ag)} ซิม · รายได้ ${fmt(Math.round(x.mv))} บาท</small></span><b class="num red">${fmt(arpuOf(x))} บาท/ซิม</b></li>`).join('')}</ol>`, true);
+  if ($('#arpuAlert')) $('#arpuAlert').onclick = () => openModal(st, `<h3>⚠️ สาขาที่รายได้เฉลี่ยต่อซิมต่ำกว่า ${DATA.bossArpu} บาท</h3><div class="sub">${DATA.arpuLabel ? 'รายได้ครบถึง ' + DATA.arpuLabel : 'ยอด 1–' + (DATA.arpuAsOf || AS_OF)} ${DATA.monthShort} · ทุก SIM Type · เรียงจากต่ำสุด · ภาพรวมของคุณ ${fmt(f.arpu)} บาท/ซิม</div>
+    <ol class="rlist">${lowArpu.map(x => `<li><span class="nm2">${esc(x.n)}<small>ขาย ${fmt(x.ag_a)} ซิม · รายได้ ${fmt(Math.round(x.mv_a))} บาท</small></span><b class="num red">${fmt(arpuOf(x))} บาท/ซิม</b></li>`).join('')}</ol>`, true);
   st.querySelector('svg').addEventListener('click', e => {
     const el = e.target.closest('.clk'); if (!el) return;
     if (el.dataset.hero) return meModal();
@@ -1205,7 +1206,7 @@ function renderBoss(){
       openModal(st, `<h3>${esc(x.n)}</h3><div class="sub">Code ${el.dataset.arm}</div>
         <div style="margin-bottom:.6em">${x.ty ? `<span class="chip-t ${x.ty==='Tourist'?'tour':'mass'}">สาขา ${esc(x.ty)}</span>` : ''}<span class="chip-t">อ.${esc(x.am)}</span>${x.game ? `<span class="chip-t th">${flag('TH')} ร่วมเกมขายซิม</span>` : ''}</div>
         <div class="r"><span>พนักงานทรูผู้ดูแล (CM)</span><b>${esc(x.cm || '-')}</b></div><div class="r"><span>พนักงานทรูผู้ดูแล (COM)</span><b>${esc(x.com || '-')}</b></div>
-        <div class="r" style="margin-bottom:.7em"><span>รายได้เฉลี่ยต่อซิม</span><b class="${x.ag && x.mv / x.ag < DATA.bossArpu ? 'red' : 'grn'}">${x.ag ? `${x.mv / x.ag < DATA.bossArpu ? '⚠️ ' : ''}${fmt(x.mv / x.ag)} บาท/ซิม` : '—'}</b></div>
+        <div class="r" style="margin-bottom:.7em"><span>รายได้เฉลี่ยต่อซิม</span><b class="${x.ag_a && arpuOf(x) < DATA.bossArpu ? 'red' : 'grn'}">${x.ag_a ? `${arpuOf(x) < DATA.bossArpu ? '⚠️ ' : ''}${fmt(arpuOf(x))} บาท/ซิม` : '—'}</b></div>
         ${kpiCards(x.tg != null ? Math.ceil(x.tg) : 0, x.ag, x.lg, x.tm != null ? Math.round(x.tm) : 0, x.mv, x.lm)}`, true); }
   });
 }
