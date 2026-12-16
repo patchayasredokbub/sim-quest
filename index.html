@@ -559,7 +559,7 @@ Object.entries(DATA.gst).forEach(([c,s]) => { s.c = c; s.tg = s.th[9]; s.b0 = !s
     f.bCoins = thisM.reduce((a,e) => a + e.coin, 0) - f.gCoins;
     f.used = redeemList().filter(r => r.fc === f.n).reduce((a,r) => a + r.coin, 0);
     f.coins = f.earned - f.used;   // balance after redemptions
-    const all = Object.values(DATA.stores).filter(s => s.fc === f.n);
+    const all = Object.values(DATA.stores).filter(s => s.fc === f.n && s.tg != null);   /* boss: only stores with a PBH target */
     f.bTg = all.reduce((a,s) => a + (s.tg || 0), 0); f.bTm = all.reduce((a,s) => a + (s.tm || 0), 0);
     f.bAg = all.reduce((a,s) => a + s.ag, 0); f.bMv = all.reduce((a,s) => a + s.mv, 0);
     f.bLg = all.reduce((a,s) => a + (s.lg || 0), 0); f.bLm = all.reduce((a,s) => a + (s.lm || 0), 0);
@@ -1065,7 +1065,7 @@ function kpiCards(tg, ag, lg, tm, mv, lm){
   </div>`;
 }
 function shop7(x, y, s, st, cw){
-  const p = st.tg ? st.ag / Math.ceil(st.tg) : 0, full = st.tg && p >= 1;
+  const p = st.tg ? st.ag / st.tg : 0, full = st.tg && p >= 1;
   const pc = !st.tg || !st.ag ? '#E4002B' : full ? '#12A256' : '#FFC72C', ptx = !st.tg || !st.ag || full ? '#fff' : '#4A3500';
   const ptxt = st.tg ? fmt(p*100) + '%' : (st.ag ? '–' : '0%');
   const label = `<g class="nlab" data-name="${esc(st.n)}" data-pc="${pc}" data-ptx="${ptx}" data-ptxt="${ptxt}" data-cw="${cw}" data-ly="${20*s + 16}" data-x="${x}" data-y="${y}" data-c="${st.c}" data-warn="${st.ag_a && st.mv_a / st.ag_a < DATA.bossArpu ? 1 : 0}"></g>`;
@@ -1084,7 +1084,7 @@ function shop7(x, y, s, st, cw){
 }
 function renderBoss(){
   const st = $('#stageBoss'), f = FCI;
-  const tg = Math.ceil(f.bTg), tm = Math.round(f.bTm), pG = pct(f.bAg, tg), pM = pct(f.bMv, tm);
+  const tg = f.bTg, tm = Math.round(f.bTm), pG = pct(f.bAg, tg), pM = pct(f.bMv, tm);
   const str = (clamp(pG,0,1) + clamp(pM,0,1)) / 2, won = tg && tm && pG >= 1 && pM >= 1;
   const okGA = pG >= 1, okARPU = f.arpu >= DATA.bossArpu;
   const arpuOf = x => x.ag_a ? x.mv_a / x.ag_a : null;   // ARPU only on sales whose M1 is complete
@@ -1161,7 +1161,7 @@ function renderBoss(){
   st.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="FC ปะทะ Boss">${s}</svg>
     <div class="hud panel hud-tl hud-bme" id="bossMe" role="button" tabindex="0">
       <div class="av">${avatar(f.lv)}</div>
-      <div class="nm">${esc(f.n)}<small>เป้ายอดขายซิมทรูทั้งหมด · ${armory.length} สาขา</small></div>
+      <div class="nm">${esc(f.n)}<small>เป้ายอดขายซิมทรูทั้งหมด · ${armory.filter(x => x.tg != null).length} สาขา${armory.some(x => x.tg == null) ? ' (ไม่นับสาขาที่ไม่มีเป้า)' : ''}</small></div>
       <div class="stats"><span class="pill">${coinIco()} ${fmt(f.bCoins)} Coin จากแท็บนี้</span></div>
       <div class="prog"><div class="t"><span>ขายได้ ${fmt(f.bAg)} / ${fmt(tg)} ซิม</span><b>${tg ? fmt(pG*100) + '%' : '—'}</b></div><div class="bar2"><i style="width:${clamp(pG,0,1)*100}%"></i></div></div>
       <div class="btns"><button class="gbtn">ดูรายละเอียด</button></div>
@@ -1195,7 +1195,7 @@ function renderBoss(){
   { const rk = st.querySelector('.hud-rank50');   // keep the 50-Coin ranking above the hero's strength box on short screens
     if (rk && st.clientHeight) { const sx = st.clientWidth / W, sy = st.clientHeight / H, top = (by - 44) * sy;
       if (rk.offsetLeft + rk.offsetWidth > (bx - 10) * sx && rk.offsetTop + rk.offsetHeight > top) rk.style.maxHeight = Math.max(80, top - rk.offsetTop) + 'px'; } }
-  const meModal = () => openModal(st, `<h3>${esc(f.n)}</h3><div class="sub">รวม ${armory.length} สาขาที่ดูแล · ทุก SIM Type · 1–${AS_OF} ${DATA.monthShort}</div>${kpiCards(tg, f.bAg, f.bLg, tm, f.bMv, f.bLm)}`, true);
+  const meModal = () => openModal(st, `<h3>${esc(f.n)}</h3><div class="sub">รวม ${armory.filter(x => x.tg != null).length} สาขาที่มีเป้า PBH${armory.some(x => x.tg == null) ? ' · ไม่นับสาขาที่ไม่มีเป้า' : ''} · ทุก SIM Type · 1–${AS_OF} ${DATA.monthShort}</div>${kpiCards(tg, f.bAg, f.bLg, tm, f.bMv, f.bLm)}`, true);
   $('#bossMe').onclick = meModal;
   if ($('#arpuAlert')) $('#arpuAlert').onclick = () => openModal(st, `<h3>⚠️ สาขาที่รายได้เฉลี่ยต่อซิมต่ำกว่า ${DATA.bossArpu} บาท</h3><div class="sub">${DATA.arpuLabel ? 'รายได้ครบถึง ' + DATA.arpuLabel : 'ยอด 1–' + (DATA.arpuAsOf || AS_OF)} ${DATA.monthShort} · ทุก SIM Type · เรียงจากต่ำสุด · ภาพรวมของคุณ ${fmt(f.arpu)} บาท/ซิม</div>
     <ol class="rlist">${lowArpu.map(x => `<li><span class="nm2">${esc(x.n)}<small>ขาย ${fmt(x.ag_a)} ซิม · รายได้ ${fmt(Math.round(x.mv_a))} บาท</small></span><b class="num red">${fmt(arpuOf(x))} บาท/ซิม</b></li>`).join('')}</ol>`, true);
@@ -1205,9 +1205,10 @@ function renderBoss(){
     if (el.dataset.arm) { const x = DATA.stores[el.dataset.arm];
       openModal(st, `<h3>${esc(x.n)}</h3><div class="sub">Code ${el.dataset.arm}</div>
         <div style="margin-bottom:.6em">${x.ty ? `<span class="chip-t ${x.ty==='Tourist'?'tour':'mass'}">สาขา ${esc(x.ty)}</span>` : ''}<span class="chip-t">อ.${esc(x.am)}</span>${x.game ? `<span class="chip-t th">${flag('TH')} ร่วมเกมขายซิม</span>` : ''}</div>
+        ${x.tg == null ? '<div class="b0flag">สาขานี้ยังไม่มีเป้า PBH · ยอดขายไม่นับในด่านบอส (ยังนับในเกมขายซิมคนไทย &amp; ต่างด้าวตามปกติ)</div>' : ''}
         <div class="r"><span>พนักงานทรูผู้ดูแล (CM)</span><b>${esc(x.cm || '-')}</b></div><div class="r"><span>พนักงานทรูผู้ดูแล (COM)</span><b>${esc(x.com || '-')}</b></div>
         <div class="r" style="margin-bottom:.7em"><span>รายได้เฉลี่ยต่อซิม</span><b class="${x.ag_a && arpuOf(x) < DATA.bossArpu ? 'red' : 'grn'}">${x.ag_a ? `${arpuOf(x) < DATA.bossArpu ? '⚠️ ' : ''}${fmt(arpuOf(x))} บาท/ซิม` : '—'}</b></div>
-        ${kpiCards(x.tg != null ? Math.ceil(x.tg) : 0, x.ag, x.lg, x.tm != null ? Math.round(x.tm) : 0, x.mv, x.lm)}`, true); }
+        ${kpiCards(x.tg != null ? x.tg : 0, x.ag, x.lg, x.tm != null ? Math.round(x.tm) : 0, x.mv, x.lm)}`, true); }
   });
 }
 
